@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: encaixe-api
+  datasource:
+    url: jdbc:postgresql://localhost:5433/encaixe
+    username: encaixe
+    password: encaixe
+  jpa:
+    hibernate:
+      ddl-auto: validate
