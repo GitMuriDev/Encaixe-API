@@ -31,6 +31,12 @@ public class Company {
         this.timezone = timezone;
     }
 
+    // Altera os dados de uma empresa que já existe.
+    public void update(String name, String timezone) {
+        this.name = name;
+        this.timezone = timezone;
+    }
+
     public Long getId() {
         return id;
     }

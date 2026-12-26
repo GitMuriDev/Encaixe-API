@@ -1,15 +1,12 @@
 package com.encaixe.company;
 
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
+import java.util.List;
 
 // Só recebe a requisição, chama o service e devolve a resposta.
 @RestController
@@ -28,6 +25,17 @@ public class CompanyController {
 
         // 201 Created, com o endereço da empresa criada no cabeçalho Location.
         return ResponseEntity.created(URI.create("/companies/" + response.id())).body(response);
+    }
+
+    @GetMapping
+    public ResponseEntity<List<CompanyResponse>> readAll() {
+        List<CompanyResponse> company = companyService.read();
+        return ResponseEntity.ok(company);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<CompanyResponse> update(@PathVariable Long id, @Valid @RequestBody CreateCompanyRequest request) {
+        return new ResponseEntity<>(companyService.update(id, request), HttpStatus.OK);
     }
 
     @GetMapping("/{id}")

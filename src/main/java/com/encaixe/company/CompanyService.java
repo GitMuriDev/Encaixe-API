@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.ZoneId;
+import java.util.List;
 
 // Onde ficam as regras de negócio.
 @Service
@@ -22,6 +23,22 @@ public class CompanyService {
         validateTimezone(request.timezone());
 
         Company company = new Company(request.name(), request.timezone());
+        return CompanyResponse.from(companyRepository.save(company));
+    }
+
+    @Transactional(readOnly = true)
+    public List<CompanyResponse> read() {
+        return companyRepository.findAll().stream().map(CompanyResponse::from).toList();
+    }
+
+    @Transactional
+    public CompanyResponse update(Long id, CreateCompanyRequest request) {
+        validateTimezone(request.timezone());
+
+        Company company = companyRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Empresa não encontrada. ID: " + id));
+
+        company.update(request.name(), request.timezone());
         return CompanyResponse.from(companyRepository.save(company));
     }
 
