@@ -33,7 +33,7 @@ public class CompanyService {
 
     @Transactional
     public CompanyResponse update(Long id, CreateCompanyRequest request) {
-
+        validateTimezone(request.timezone());
 
         Company company = companyRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Empresa não encontrada. ID: " + id));
