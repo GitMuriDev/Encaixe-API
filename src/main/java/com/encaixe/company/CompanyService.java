@@ -8,7 +8,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.ZoneId;
 import java.util.List;
 
-// Onde ficam as regras de negócio.
 @Service
 public class CompanyService {
 
