@@ -6,10 +6,15 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 // Representa uma linha da tabela "company".
 @Entity
 @Table(name = "company")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED) // exigido pelo JPA
 public class Company {
 
     @Id
@@ -22,30 +27,13 @@ public class Company {
     @Column(nullable = false, length = 50)
     private String timezone;
 
-    // Exigido pelo JPA. Nosso código usa sempre o construtor de baixo.
-    protected Company() {
-    }
-
     public Company(String name, String timezone) {
         this.name = name;
         this.timezone = timezone;
     }
 
-    // Altera os dados de uma empresa que já existe.
     public void update(String name, String timezone) {
         this.name = name;
         this.timezone = timezone;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public String getTimezone() {
-        return timezone;
     }
 }
