@@ -15,5 +15,7 @@ public record UpdateAppUserRequest(
         @Email(message = "O e-mail é inválido")
         @Size(max = 255, message = "O e-mail deve ter no máximo 255 caracteres")
         String email
+
 ) {
+
 }
