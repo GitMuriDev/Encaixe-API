@@ -25,6 +25,7 @@ import java.util.Base64;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -75,6 +76,15 @@ class LoginIntegrationTest {
         assertEquals(owner.companyId(), companyId.longValue());
         assertEquals("OWNER", jwt.getClaimAsString("role"));
         assertEquals(Duration.ofHours(1), Duration.between(jwt.getIssuedAt(), jwt.getExpiresAt()));
+    }
+
+    @Test
+    @DisplayName("O token do login deve abrir as rotas protegidas")
+    void shouldAccessProtectedRouteWithLoginToken() throws Exception {
+        String token = loginAndGetToken();
+
+        mockMvc.perform(get("/companies").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk());
     }
 
     @Test
