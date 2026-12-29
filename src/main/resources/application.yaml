@@ -8,3 +8,7 @@ spring:
   jpa:
     hibernate:
       ddl-auto: validate
+encaixe:
+  jwt:
+    secret: ${JWT_SECRET:somente-desenvolvimento-nunca-usar-em-producao}
+    expiration: 1h

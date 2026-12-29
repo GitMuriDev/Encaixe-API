@@ -13,14 +13,25 @@ import org.springframework.web.bind.annotation.RestController;
 public class AppUserController {
 
     private final AppUserService appUserService;
+    private final AuthService authService;
+    private final TokenService tokenService;
 
-    public AppUserController(AppUserService appUserService) {
+    public AppUserController(AppUserService appUserService, AuthService authService, TokenService tokenService) {
         this.appUserService = appUserService;
+        this.authService = authService;
+        this.tokenService = tokenService;
     }
 
     @PostMapping("/register")
     public ResponseEntity<AppUserResponse> register(@Valid @RequestBody RegisterOwnerRequest request) {
         AppUserResponse response = appUserService.registerOwner(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
+        AppUser user = authService.authenticate(request);
+        String token = tokenService.generate(user);
+        return ResponseEntity.ok(new LoginResponse(token));
     }
 }
