@@ -12,4 +12,5 @@ public record AppUserResponse(Long id, String name, String email, Role role, Lon
                 user.getCompany().getId()
         );
     }
+
 }
