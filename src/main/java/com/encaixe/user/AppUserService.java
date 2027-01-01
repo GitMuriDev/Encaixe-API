@@ -73,4 +73,36 @@ public class AppUserService {
         user.update(request.name(), email);
         return AppUserResponse.from(appUserRepository.save(user));
     }
+
+    // A empresa vem do token do dono, nunca do que foi enviado no JSON.
+    @Transactional
+    public AppUserResponse createProfessional(Long companyId, CreateProfessionalRequest request) {
+        String email = request.email().toLowerCase(Locale.ROOT);
+
+        if (appUserRepository.existsByEmail(email)) {
+            throw new BusinessRuleException("E-mail já cadastrado");
+        }
+
+        Company company = companyRepository.getReferenceById(companyId);
+        String passwordHash = passwordEncoder.encode(request.password());
+
+        AppUser professional = new AppUser(company, request.name(), email, passwordHash, Role.PROFESSIONAL);
+        return AppUserResponse.from(appUserRepository.save(professional));
+    }
+
+    @Transactional
+    public AppUserResponse createCustomer(CreateCustomerRequest request) {
+        String email = request.email().toLowerCase(Locale.ROOT);
+
+        if (appUserRepository.existsByEmail(email)) {
+            throw new BusinessRuleException("E-mail já cadastrado");
+        }
+
+        Company company = companyRepository.findById(request.companyId())
+                .orElseThrow(() -> new ResourceNotFoundException("Empresa não encontrada. ID: " + request.companyId()));
+        String passwordHash = passwordEncoder.encode(request.password());
+
+        AppUser customer = new AppUser(company, request.name(), email, passwordHash, Role.CUSTOMER);
+        return AppUserResponse.from(appUserRepository.save(customer));
+    }
 }

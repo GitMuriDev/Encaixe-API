@@ -3,35 +3,31 @@ package com.encaixe.user;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/auth")
+@RequestMapping("/users")
 public class AppUserController {
 
     private final AppUserService appUserService;
-    private final AuthService authService;
-    private final TokenService tokenService;
 
-    public AppUserController(AppUserService appUserService, AuthService authService, TokenService tokenService) {
+    public AppUserController(AppUserService appUserService) {
         this.appUserService = appUserService;
-        this.authService = authService;
-        this.tokenService = tokenService;
     }
 
-    @PostMapping("/register")
-    public ResponseEntity<AppUserResponse> register(@Valid @RequestBody RegisterOwnerRequest request) {
-        AppUserResponse response = appUserService.registerOwner(request);
+    // "jwt" é o token de quem está chamando, já conferido pelo SecurityConfig.
+    @PostMapping("/professionals")
+    public ResponseEntity<AppUserResponse> createProfessional(
+            @AuthenticationPrincipal Jwt jwt,
+            @Valid @RequestBody CreateProfessionalRequest request) {
+
+        Long companyId = jwt.getClaim("companyId");
+        AppUserResponse response = appUserService.createProfessional(companyId, request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
-    }
-
-    @PostMapping("/login")
-    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
-        AppUser user = authService.authenticate(request);
-        String token = tokenService.generate(user);
-        return ResponseEntity.ok(new LoginResponse(token));
     }
 }
